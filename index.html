@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>晚明東北亞與當今地緣政治｜技術文件全貌</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warn-bg: #fffbeb;
+      --warn-border: #f59e0b;
+      --warn-text: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-border: #ef4444;
+      --danger-text: #991b1b;
+      --ok-bg: #ecfdf5;
+      --ok-text: #065f46;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", "Microsoft JhengHei", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.68;
+      font-size: 15px;
+    }
+
+    /* Layout */
+    .layout {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .brand {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+    .brand h1 {
+      font-size: 16px;
+      margin: 0 0 4px 0;
+      line-height: 1.35;
+      color: var(--text);
+    }
+    .brand .meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: var(--mono);
+    }
+
+    .search-box {
+      display: flex;
+      gap: 6px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 13px;
+      background: var(--bg);
+    }
+    .search-box button {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface-alt);
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 5px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+
+    .nav-group-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 8px 0 4px;
+      font-weight: 700;
+    }
+    .nav-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .nav-links a {
+      display: block;
+      padding: 6px 8px;
+      border-radius: 6px;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .main {
+      padding: 28px 36px 80px;
+      max-width: 1060px;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin: 16px 0 24px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi .label { font-size: 12px; color: var(--text-muted); }
+    .kpi .val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+    .kpi .sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+
+    section.doc-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 22px;
+    }
+    section.doc-section.hidden-by-search { display: none; }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+    }
+    .section-header h2 {
+      margin: 0;
+      font-size: 19px;
+      color: var(--text);
+    }
+    .doc-ref {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    h3 { font-size: 15.5px; margin: 18px 0 8px; color: #1e293b; }
+    p { margin: 8px 0; }
+    ul, ol { margin: 8px 0; padding-left: 20px; }
+    li { margin: 4px 0; }
+
+    /* Callouts */
+    .callout {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 10px 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 12px 0;
+      font-size: 13.5px;
+    }
+    .callout.warn {
+      border-left-color: var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .callout.danger {
+      border-left-color: var(--danger-border);
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; margin: 12px 0; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    /* Collapsibles */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0;
+      background: #fcfdff;
+    }
+    details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      color: #1e293b;
+    }
+    details[open] summary { margin-bottom: 8px; }
+
+    /* Traceability Badges */
+    .trace-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 1px 6px;
+      margin: 0 2px;
+      border-radius: 4px;
+      border: 1px solid #bfdbfe;
+      background: var(--accent-soft);
+      color: var(--accent);
+      cursor: pointer;
+      vertical-align: baseline;
+    }
+    .trace-btn:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-family: var(--mono);
+    }
+    .badge-high { background: var(--danger-bg); color: var(--danger-text); }
+    .badge-med { background: var(--warn-bg); color: var(--warn-text); }
+    .badge-low { background: var(--ok-bg); color: var(--ok-text); }
+    .badge-tbd { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+
+    pre.arch-diagram {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 14px 16px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+
+    mark.search-hit {
+      background: #fef08a;
+      padding: 0 2px;
+      border-radius: 2px;
+    }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.35);
+      display: none;
+      z-index: 90;
+    }
+    .drawer-backdrop.open { display: block; }
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: -440px;
+      width: 420px;
+      max-width: 92vw;
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 24px rgba(15, 23, 42, 0.12);
+      z-index: 100;
+      transition: right 0.2s ease;
+      display: flex;
+      flex-direction: column;
+    }
+    .drawer.open { right: 0; }
+    .drawer-head {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .drawer-head h3 { margin: 0; font-size: 16px; }
+    .drawer-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      flex: 1;
+    }
+    .drawer-kv {
+      background: var(--surface-alt);
+      border-radius: 6px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+    }
+    .drawer-kv div { margin: 3px 0; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border); }
+      .main { padding: 20px 16px 60px; }
+    }
+
+    @media print {
+      .sidebar, .toolbar, .drawer, .drawer-backdrop, .search-box { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      .main { padding: 0; max-width: 100%; }
+      section.doc-section { break-inside: avoid; border: 1px solid #cbd5e1; }
+      details { border: 1px solid #cbd5e1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <h1>晚明東北亞與當今地緣政治</h1>
+        <div class="meta">v1.0.0 · 離線自包含技術報告<br/>來源：晚明東北亞局勢.json</div>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="搜尋關鍵字（如：白銀、皮島、雙層博弈）..." />
+        <button type="button" id="clearSearchBtn">清除</button>
+      </div>
+      <div id="searchStatus" style="font-size:12px;color:var(--text-muted);"></div>
+
+      <div class="toolbar">
+        <button type="button" class="btn" id="expandAllBtn">展開全部</button>
+        <button type="button" class="btn" id="collapseAllBtn">收合全部</button>
+        <button type="button" class="btn btn-primary" onclick="window.print()">列印／PDF</button>
+      </div>
+
+      <div>
+        <div class="nav-group-title">文件章節導覽</div>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#sec-overview">00｜執行總覽與稽核統計</a></li>
+          <li><a href="#sec-01">01｜戰略背景與決策矩陣</a></li>
+          <li><a href="#sec-02">02｜體系架構與制度解決方案</a></li>
+          <li><a href="#sec-03">03｜危機運作手冊與止損機制</a></li>
+          <li><a href="#sec-04">04｜風險分級與待確認事項</a></li>
+        </ul>
+      </div>
+
+      <div style="margin-top:auto;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:10px;">
+        點擊文中藍色標籤（如 <button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button>）可開啟來源追溯抽屜。
+      </div>
+    </aside>
+
+    <main class="main">
+      <!-- KPI Overview -->
+      <section class="doc-section" id="sec-overview">
+        <div class="section-header">
+          <h2>00｜執行總覽與來源稽核統計</h2>
+          <span class="doc-ref">README.md · manifest.yaml</span>
+        </div>
+        <p>
+          本網頁為 <code>晚明東北亞局勢.json</code>（格式 <code>gemini-voyager.chat.v1</code>，匯出時間 <code>12/20/2026 06:58:51</code>）經清洗、剔除冗餘重述後之雙軌輸出全貌，內容與 <code>README.md</code> 及 <code>docs/01–04</code> 完全對齊。
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="label">原始總回合數</div>
+            <div class="val">12</div>
+            <div class="sub">turn-01 ~ turn-12</div>
+          </div>
+          <div class="kpi">
+            <div class="label">保留有效回合</div>
+            <div class="val" style="color:var(--ok-text)">11</div>
+            <div class="sub">高密度 10 · 中密度 1</div>
+          </div>
+          <div class="kpi">
+            <div class="label">隔離剔除回合</div>
+            <div class="val" style="color:var(--warn-text)">1</div>
+            <div class="sub">turn-11 (重複綜述)</div>
+          </div>
+          <div class="kpi">
+            <div class="label">待確認事項</div>
+            <div class="val" style="color:var(--danger-text)">4</div>
+            <div class="sub">含 user 欄位全空缺漏</div>
+          </div>
+        </div>
+        <div class="callout warn">
+          <strong>範疇與資料邊界聲明：</strong>原始 JSON 全數 12 筆 <code>user</code> 欄位為空且無單輪時間戳；內容屬「國際關係與地緣戰略分析」，<strong>不含 IT 軟體系統實作</strong>。此外，<code>turn-07</code> 屬反事實思想實驗，非實證史料。
+        </div>
+      </section>
+
+      <!-- Section 01 -->
+      <section class="doc-section" id="sec-01">
+        <div class="section-header">
+          <h2>01｜戰略背景、理論假設與決策矩陣</h2>
+          <span class="doc-ref">docs/01-executive-summary.md</span>
+        </div>
+
+        <p>
+          東北亞逾四百年秩序演變呈現「間斷均衡（Punctuated Equilibrium）」特徵：長期現狀並非自然常態，而是建立在權力分配與制度克制上的脆弱產物
+          <button type="button" class="trace-btn" data-turn="turn-09" data-doc="docs/01-executive-summary.md">turn-09</button>
+          <button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/01-executive-summary.md">turn-12</button>。
+        </p>
+
+        <details open>
+          <summary>1.1 四百年秩序演變四階段對照表</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>時期</th><th>體系形態</th><th>核心維持機制</th><th>斷裂或轉折動因</th><th>來源</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>1400s–1592</strong></td>
+                  <td>明代單極朝貢均衡</td>
+                  <td>冊封合法性、敕書經濟租金、《皇明祖訓》不征之國自制</td>
+                  <td>壬辰倭亂透支財政；日本與女真完成國家整合（不均衡成長）</td>
+                  <td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button><button type="button" class="trace-btn" data-turn="turn-06" data-doc="docs/01-executive-summary.md">turn-06</button><button type="button" class="trace-btn" data-turn="turn-09" data-doc="docs/01-executive-summary.md">turn-09</button></td>
+                </tr>
+                <tr>
+                  <td><strong>1592–1644</strong></td>
+                  <td>霸權轉移失序期</td>
+                  <td>無對等談判減震器，透過系統性戰爭重組秩序</td>
+                  <td>薩爾滸潰敗、皮島海權易手、明朝雙層博弈鎖死與財政崩解</td>
+                  <td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button><button type="button" class="trace-btn" data-turn="turn-04" data-doc="docs/01-executive-summary.md">turn-04</button></td>
+                </tr>
+                <tr>
+                  <td><strong>1644–1840s</strong></td>
+                  <td>隔離型長和平均衡</td>
+                  <td>清朝「中原＋內亞」雙引擎；德川海禁脫鉤；朝鮮全面扈從</td>
+                  <td>西方工業海權與沙俄陸權擊穿封閉次體系</td>
+                  <td><button type="button" class="trace-btn" data-turn="turn-02" data-doc="docs/01-executive-summary.md">turn-02</button><button type="button" class="trace-btn" data-turn="turn-09" data-doc="docs/01-executive-summary.md">turn-09</button><button type="button" class="trace-btn" data-turn="turn-10" data-doc="docs/01-executive-summary.md">turn-10</button></td>
+                </tr>
+                <tr>
+                  <td><strong>1840–1960</strong></td>
+                  <td>外生鎖定重組期</td>
+                  <td>甲午條約終結朝貢 → 多極帝國競逐 → 韓戰定界與美國軸輻體系</td>
+                  <td>工業化不均衡成長、日本過度擴張覆滅、1960 中蘇裂痕</td>
+                  <td><button type="button" class="trace-btn" data-turn="turn-10" data-doc="docs/01-executive-summary.md">turn-10</button></td>
+                </tr>
+                <tr>
+                  <td><strong>1960–21 世紀</strong></td>
+                  <td>雙重階層轉網格重組</td>
+                  <td>1980–2010s「安全靠美國、經濟靠中國」→ 雙強競逐與網格化聯盟</td>
+                  <td>中國 A2/AD 崛起、台海＋半島雙核化、核武／供應鏈／高齡化變數</td>
+                  <td><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/01-executive-summary.md">turn-12</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details open>
+          <summary>1.2 晚明五方次級行為體聯盟策略矩陣</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>行為體</th><th>IR 策略</th><th>具體作為</th><th>戰略結果</th><th>來源</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>海西女真（葉赫部）</td><td>硬制衡</td><td>深度依附明朝換取安全保障</td><td>薩爾滸戰敗後遭併吞</td><td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button></td></tr>
+                <tr><td>朝鮮（光海君）</td><td>經典避險</td><td>表面出兵、密令姜弘立觀望投降</td><td>爭取數年戰略緩衝期</td><td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button></td></tr>
+                <tr><td>朝鮮（仁祖）</td><td>意識形態硬制衡</td><td>尊明攘夷，支持皮島毛文龍</td><td>遭丁卯、丙子胡亂，被迫扈從清廷</td><td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button><button type="button" class="trace-btn" data-turn="turn-04" data-doc="docs/01-executive-summary.md">turn-04</button></td></tr>
+                <tr><td>察哈爾（林丹汗）</td><td>利益交換制衡</td><td>換取明廷巨額歲賜抗後金</td><td>內部整合失敗，元朝玉璽落入清廷</td><td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button></td></tr>
+                <tr><td>科爾沁等漠南蒙古</td><td>早期扈從結盟</td><td>聯姻、會盟與八旗體制深度綁定</td><td>轉化為大清共同締造者與騎兵核心</td><td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/01-executive-summary.md">turn-01</button></td></tr>
+                <tr><td>德川日本</td><td>戰略脫鉤</td><td>禁造大船、對朝復交、拒絕明遺臣乞師</td><td>退出中華朝貢圈，換取兩百年和平</td><td><button type="button" class="trace-btn" data-turn="turn-04" data-doc="docs/01-executive-summary.md">turn-04</button><button type="button" class="trace-btn" data-turn="turn-06" data-doc="docs/01-executive-summary.md">turn-06</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details>
+          <summary>1.3 跨時代戰爭算術與反事實推演（1951 假設）</summary>
+          <ul>
+            <li><strong>明朝實體白銀硬約束：</strong>太倉常規銀收約 350–400 萬兩，遼/剿/練三餉一度飆破 1,600 萬兩；陸運軍糧「運一石費 3 至 10 石以上」<button type="button" class="trace-btn" data-turn="turn-05" data-doc="docs/01-executive-summary.md">turn-05</button>。</li>
+            <li><strong>後金財政不對稱耗竭戰：</strong>1629–1642 年低成本「入塞搶掠」迫使明廷維持高成本九邊防禦<button type="button" class="trace-btn" data-turn="turn-05" data-doc="docs/01-executive-summary.md">turn-05</button>。</li>
+            <li><strong>反事實推演（16 世紀明廷處置 1951 年韓戰僵局）：</strong>將迅速鎖定三八線劃界止損、防範蘇聯藉軍火債務滲透東北、邊緣化朝鮮盟友並以模糊話術對內交代 <button type="button" class="trace-btn" data-turn="turn-07" data-doc="docs/01-executive-summary.md">turn-07</button> <span class="badge badge-med">思想實驗</span>。</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- Section 02 -->
+      <section class="doc-section" id="sec-02">
+        <div class="section-header">
+          <h2>02｜體系架構與制度解決方案</h2>
+          <span class="doc-ref">docs/02-architecture-and-solution.md</span>
+        </div>
+        <div class="callout">
+          <strong>IT 解決方案對應說明：</strong>來源資料無軟體系統架構；軟體元件／API／資料庫欄位標註為 <code>[不適用 / 來源未涵蓋]</code>，本章以「國際體系架構、制度元件責任、資源與訊號流」呈現。
+        </div>
+
+        <pre class="arch-diagram">[第一代 1400s–1592] 明代單極朝貢階層（冊封＋敕書租金，無對等談判介面）
+        │  ▲ 1592 壬辰倭亂＋薩爾滸＋皮島失守
+[第二代 1644–1840s] 三元隔離架構（大清雙引擎＋理藩院 │ 朝鮮扈從 │ 德川海禁脫鉤）
+        │  ▲ 1840–1960 工業海權／沙俄擊穿 → 甲午終結朝貢 → 韓戰定界
+[第三代 1960–2010s] 雙重階層（安全：美國軸輻雙邊條約 │ 經濟：中國供應鏈中心）
+        │  ▲ 21 世紀 權力轉移＋A2/AD＋台海／半島雙核化
+[第四代 演化中]     雙強競逐與聯盟網格化（Latticework：美日韓、美日菲、AUKUS）</pre>
+
+        <details open>
+          <summary>2.1 關鍵制度元件與責任劃分</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>元件／制度</th><th>核心責任與結構影響</th><th>來源</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>理藩院＋多主制合法性</strong></td><td>與六部平行，將內亞治理與中原官僚制度性脫鉤；同時以儒家皇帝、草原大汗、文殊菩薩轉世吸納異質族群。</td><td><button type="button" class="trace-btn" data-turn="turn-02" data-doc="docs/02-architecture-and-solution.md">turn-02</button></td></tr>
+                <tr><td><strong>八旗制度＋六部文館＋秘密立儲</strong></td><td>打散血緣部落改組軍政編制，打破草原「血腥繼承制」與「50 年無意義」短命魔咒。</td><td><button type="button" class="trace-btn" data-turn="turn-03" data-doc="docs/02-architecture-and-solution.md">turn-03</button></td></tr>
+                <tr><td><strong>東江鎮（皮島）海上側翼</strong></td><td>牽制後金後方並維繫明朝海上通道；1629 殺毛文龍與 1631 吳橋兵變致紅夷大砲與水師易手。</td><td><button type="button" class="trace-btn" data-turn="turn-04" data-doc="docs/02-architecture-and-solution.md">turn-04</button></td></tr>
+                <tr><td><strong>美國軸輻體系 → 網格化聯盟</strong></td><td>由雙邊條約「雙重遏制」轉向橫向串聯（美日韓、美日菲、AUKUS），日本逐步告別 1960 吉田路線。</td><td><button type="button" class="trace-btn" data-turn="turn-10" data-doc="docs/02-architecture-and-solution.md">turn-10</button><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/02-architecture-and-solution.md">turn-12</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details>
+          <summary>2.2 生態相依性與訊號失真路徑</summary>
+          <ul>
+            <li><strong>生態—財政分界線：</strong>年降水量約 400 毫米之農牧過渡帶限制純農耕帝國擴張上限；1630 年代末日本鎖國與歐亞銀流受阻即重創明朝白銀財政 <button type="button" class="trace-btn" data-turn="turn-02" data-doc="docs/02-architecture-and-solution.md">turn-02</button><button type="button" class="trace-btn" data-turn="turn-09" data-doc="docs/02-architecture-and-solution.md">turn-09</button>。</li>
+            <li><strong>威懾訊號雙向失真：</strong>1590 年朝鮮通信使因西人／東人黨爭回報相反情報；1950 年「艾奇遜防線」與周恩來三八線紅線警告均遭誤判 <button type="button" class="trace-btn" data-turn="turn-08" data-doc="docs/02-architecture-and-solution.md">turn-08</button>。</li>
+          </ul>
+        </details>
+      </section>
+
+      <!-- Section 03 -->
+      <section class="doc-section" id="sec-03">
+        <div class="section-header">
+          <h2>03｜危機運作手冊與止損機制（Runbook）</h2>
+          <span class="doc-ref">docs/03-operations-and-runbook.md</span>
+        </div>
+
+        <details open>
+          <summary>3.1 四階段危機管控流程與幕僚檢核清單</summary>
+          <ol>
+            <li><strong>校準財政與後勤承受上限：</strong>監測軍費是否突破常規稅基安全閥（反面原型：萬曆三餉）<button type="button" class="trace-btn" data-turn="turn-05" data-doc="docs/03-operations-and-runbook.md">turn-05</button>。</li>
+            <li><strong>建立對等／雙軌減震器介面：</strong>避免階層秩序「全有或全無」僵局（正面原型：1689《尼布楚條約》）<button type="button" class="trace-btn" data-turn="turn-02" data-doc="docs/03-operations-and-runbook.md">turn-02</button><button type="button" class="trace-btn" data-turn="turn-09" data-doc="docs/03-operations-and-runbook.md">turn-09</button>。</li>
+            <li><strong>過濾黨派情報偏誤與反制「尾巴搖狗」：</strong>防範弱小盟友綁架大國捲入戰爭 <button type="button" class="trace-btn" data-turn="turn-07" data-doc="docs/03-operations-and-runbook.md">turn-07</button><button type="button" class="trace-btn" data-turn="turn-08" data-doc="docs/03-operations-and-runbook.md">turn-08</button>。</li>
+            <li><strong>設計雙層博弈對內話術緩衝：</strong>避免國內清議／選舉鎖死外交勝集（反面原型：崇禎朝處決袁崇煥、陳新甲）<button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/03-operations-and-runbook.md">turn-01</button>。</li>
+          </ol>
+        </details>
+
+        <details open>
+          <summary>3.2 經歷史驗證之四種止損回退方案（Fallback）</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>方案</th><th>核心機制</th><th>歷史原型</th><th>來源</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>A. 制度化經濟租金</strong></td><td>以低成本冊封賞賜與互市取代高成本遠征</td><td>1571 年隆慶和議（維持明蒙邊境 40 餘年穩定）</td><td><button type="button" class="trace-btn" data-turn="turn-06" data-doc="docs/03-operations-and-runbook.md">turn-06</button></td></tr>
+                <tr><td><strong>B. 劃界分治與靜態固守</strong></td><td>放棄全境統一目標，守住緩衝區並拉高對手駐軍成本</td><td>1593 平壤戰後分治構想；1951 三八線推演</td><td><button type="button" class="trace-btn" data-turn="turn-07" data-doc="docs/03-operations-and-runbook.md">turn-07</button></td></tr>
+                <tr><td><strong>C. 物理與制度戰略脫鉤</strong></td><td>立法禁止遠洋投射，拒絕捲入大陸霸權戰爭</td><td>德川幕府禁造 500 石以上戰船、拒絕明遺臣乞師</td><td><button type="button" class="trace-btn" data-turn="turn-04" data-doc="docs/03-operations-and-runbook.md">turn-04</button><button type="button" class="trace-btn" data-turn="turn-06" data-doc="docs/03-operations-and-runbook.md">turn-06</button></td></tr>
+                <tr><td><strong>D. 多軌條約均勢鎖定</strong></td><td>簽署明確劃界條約阻止第三方結盟</td><td>1689 清俄《尼布楚條約》阻斷俄準結盟</td><td><button type="button" class="trace-btn" data-turn="turn-02" data-doc="docs/03-operations-and-runbook.md">turn-02</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </section>
+
+      <!-- Section 04 -->
+      <section class="doc-section" id="sec-04">
+        <div class="section-header">
+          <h2>04｜風險分級、資料缺漏與待確認事項</h2>
+          <span class="doc-ref">docs/04-risks-and-open-issues.md</span>
+        </div>
+
+        <details open>
+          <summary>4.1 東北亞地緣戰略結構風險矩陣</summary>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>編號</th><th>風險項目</th><th>分級</th><th>核心機制與緩解方向</th><th>來源</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>GEO-R1</strong></td><td>雙層博弈勝集歸零</td><td><span class="badge badge-high">極高</span></td><td>黨爭、清議或選舉鎖死妥協空間；須保留高層談判緩衝。</td><td><button type="button" class="trace-btn" data-turn="turn-01" data-doc="docs/04-risks-and-open-issues.md">turn-01</button><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/04-risks-and-open-issues.md">turn-12</button></td></tr>
+                <tr><td><strong>GEO-R2</strong></td><td>威懾訊號雙向誤判</td><td><span class="badge badge-high">極高</span></td><td>把克制當軟弱或黨派扭曲情報；須建立底線溝通機制。</td><td><button type="button" class="trace-btn" data-turn="turn-08" data-doc="docs/04-risks-and-open-issues.md">turn-08</button><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/04-risks-and-open-issues.md">turn-12</button></td></tr>
+                <tr><td><strong>GEO-R3</strong></td><td>台海＋半島雙核緩衝區聯動</td><td><span class="badge badge-high">極高</span></td><td>零和焦慮雙核化，單一節點失信恐引發同盟連鎖瓦解。</td><td><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/04-risks-and-open-issues.md">turn-12</button></td></tr>
+                <tr><td><strong>GEO-R4</strong></td><td>同盟「尾巴搖狗」與核兩難</td><td><span class="badge badge-med">高</span></td><td>小國點火牽動大國，或北韓擁核刺激日韓核武化討論。</td><td><button type="button" class="trace-btn" data-turn="turn-08" data-doc="docs/04-risks-and-open-issues.md">turn-08</button><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/04-risks-and-open-issues.md">turn-12</button></td></tr>
+                <tr><td><strong>GEO-R5</strong></td><td>灰色地帶與供應鏈武器化</td><td><span class="badge badge-med">高</span></td><td>海警、軍演、認知作戰與半導體管制侵蝕「經濟煞車」。</td><td><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/04-risks-and-open-issues.md">turn-12</button></td></tr>
+                <tr><td><strong>GEO-R6</strong></td><td>人口高齡化與財政老化</td><td><span class="badge badge-med">中高</span></td><td>中、日、韓、台同步少子化，社福支出擠壓國防與兵源。</td><td><button type="button" class="trace-btn" data-turn="turn-12" data-doc="docs/04-risks-and-open-issues.md">turn-12</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+
+        <details open>
+          <summary>4.2 來源資料缺漏與 [待確認] 清單</summary>
+          <ul>
+            <li><span class="badge badge-tbd">[待確認]</span> <strong>DOC-R1：</strong>原始 JSON 全數 12 筆 <code>user</code> 欄位為空（<code>len=0</code>），無法回溯原始提問脈絡。</li>
+            <li><span class="badge badge-tbd">[待確認]</span> <strong>DOC-R2：</strong>缺乏單輪時間戳（僅頂層 <code>exportedAt</code>），以 <code>turn-01</code>~<code>turn-12</code> 為主鍵。</li>
+            <li><span class="badge badge-tbd">[待確認]</span> <strong>DOC-R5：</strong><code>turn-02</code> 外部圖片連結（「爱新觉罗宗谱网」AI 生成圖）未在離線網頁載入，授權與一次史料口徑待核。</li>
+            <li><span class="badge badge-tbd">[待確認]</span> <strong>史料與量化口徑：</strong><code>turn-05</code> 萬曆銀收／三餉數據未附一次史料頁碼；<code>turn-12</code> 供應鏈去風險未附量化門檻。</li>
+          </ul>
+        </details>
+      </section>
+    </main>
+  </div>
+
+  <!-- Traceability Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="traceDrawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3 id="drawerTitle">來源追溯</h3>
+      <button type="button" class="btn" id="closeDrawerBtn">關閉</button>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script>
+    const TURN_DB = {
+      "turn-01": {
+        role: "assistant",
+        density: "高",
+        topic: "晚明東北亞、IR 五大理論框架",
+        summary: "以英國學派（朝貢階層 vs 內亞草原）、離岸平衡失靈（李成梁→薩爾滸）、聯盟政治五方矩陣、雙層博弈（崇禎朝勝集歸零）及建構主義（皇太極改滿洲、大清）拆解 1570s–1644 秩序轉型。"
+      },
+      "turn-02": {
+        role: "assistant",
+        density: "高",
+        topic: "明清疆域與跨生態治理範式",
+        summary: "對比明朝定居農耕財政（跨越年降水 400mm 農牧線即成負資產）與清朝「八旗＋中原財賦」雙引擎；對比單軌官僚制與理藩院多主制；提及 1689《尼布楚條約》阻斷俄準結盟。"
+      },
+      "turn-03": {
+        role: "assistant",
+        density: "高",
+        topic: "草原政權週期與後金制度突破",
+        summary: "剖析純草原政權高時間貼現率（菁英視野 5–10 年）、血腥繼承制與法統記憶史；後金／清藉八旗打散血緣、設六部文館與康雍秘密立儲制，打破「50 年無意義」短命魔咒。"
+      },
+      "turn-04": {
+        role: "assistant",
+        density: "高",
+        topic: "1592–1644 四方安全複合體",
+        summary: "分析壬辰倭亂打開女真崛起空窗、皮島（東江鎮）海上側翼牽制與 1629 殺毛文龍／1631 吳橋兵變致制海權易手、德川日本戰略脫鉤（1607 通信使、拒乞師）。"
+      },
+      "turn-05": {
+        role: "assistant",
+        density: "高",
+        topic: "前工業時代戰爭財政與後勤極限",
+        summary: "明朝實體白銀硬約束（太倉年常規銀收 350–400 萬兩、三餉破 1,600 萬兩）、陸運「運一石費 3–10 石以上」、日軍海運切斷後潰敗、後金「入塞搶掠」財政不對稱耗竭戰。"
+      },
+      "turn-06": {
+        role: "assistant",
+        density: "高",
+        topic: "16 世紀低成本均衡與遠戰爆發原因",
+        summary: "整理《皇明祖訓》不征之國、1571 隆慶和議（以商代戰）、朝鮮事大交鄰、德川禁造 500 石大船；解析 1592 豐臣秀吉「轉移性戰爭」與明朝「前沿止損」。"
+      },
+      "turn-07": {
+        role: "assistant",
+        density: "中（反事實推演）",
+        topic: "思想實驗：晚明核心處置 1951 韓戰僵局",
+        summary: "假設性推演（非實證史料）：16 世紀明廷核心面對 1951 僵局將鎖定三八線劃界分治、防範蘇聯滲透東北、以斷糧邊緣化朝鮮盟友，並對內採「夷狄乞和」模糊話術。"
+      },
+      "turn-08": {
+        role: "assistant",
+        density: "高",
+        topic: "戰前引爆機制（1590–92 vs 1949–50）",
+        summary: "跨時代對照緩衝區安全困境、威懾訊號誤判（1590 朝鮮黨爭報告、1950 艾奇遜防線與無視周恩來紅線）、國內政治鎖死與同盟「尾巴搖狗」效應。"
+      },
+      "turn-09": {
+        role: "assistant",
+        density: "高",
+        topic: "長週期「間斷均衡」與減震器缺位",
+        summary: "區分 1400s–1592 與 1644–1840s 兩段兩百年和平現狀；以 Gilpin 不均衡成長、全球白銀衝擊及缺乏威斯特伐利亞式均勢減震器解釋 1592–1644 體系大戰。"
+      },
+      "turn-10": {
+        role: "assistant",
+        density: "高",
+        topic: "1840–1960 封閉終結與冷戰雙極鎖定",
+        summary: "甲午《馬關條約》終結朝貢、英日同盟離岸平衡與日本過度擴張覆滅、韓戰暴力劃界、美國「軸輻體系」雙重遏制、1960 美日修約（吉田路線）與中蘇破裂。"
+      },
+      "turn-12": {
+        role: "assistant",
+        density: "高",
+        topic: "1960–21 世紀雙重階層與當代重組",
+        summary: "1972 美中默契、1980–2010s「安全靠美國、經濟靠中國」雙重階層、軸輻轉向網格化（Latticework）、台海＋半島雙核化，以及核武灰色地帶、供應鏈互鎖、人口高齡化三大新變數。"
+      }
+    };
+
+    const drawer = document.getElementById("traceDrawer");
+    const backdrop = document.getElementById("drawerBackdrop");
+    const drawerTitle = document.getElementById("drawerTitle");
+    const drawerBody = document.getElementById("drawerBody");
+
+    function openDrawer(turnId, docPath) {
+      const info = TURN_DB[turnId];
+      if (!info) return;
+      drawerTitle.textContent = `來源追溯｜${turnId}`;
+      drawerBody.innerHTML = `
+        <div class="drawer-kv">
+          <div><strong>對應文件：</strong><code>${docPath}</code></div>
+          <div><strong>來源回合：</strong><code>${turnId}</code>（${info.role}）</div>
+          <div><strong>資訊密度：</strong>${info.density}</div>
+          <div><strong>主題標籤：</strong>${info.topic}</div>
+          <div><strong>原始檔案：</strong><code>晚明東北亞局勢.json</code></div>
+        </div>
+        <p><strong>該輪核心論點摘要：</strong></p>
+        <p>${info.summary}</p>
+        <p style="font-size:12px;color:var(--text-muted);margin-top:16px;">
+          註：原始匯出 JSON 中所有 12 筆 <code>user</code> 欄位皆為空值，且僅頂層具 <code>exportedAt: 12/20/2026 06:58:51</code>；<code>turn-11</code> 因屬重複綜述已移入 <code>_staging/quarantine_offtopic.md</code>。
+        </p>
+      `;
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+    }
+
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+    }
+
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest(".trace-btn");
+      if (btn) {
+        openDrawer(btn.dataset.turn, btn.dataset.doc);
+      }
+    });
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    // Expand / Collapse all
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      document.querySelectorAll("details").forEach(d => d.open = true);
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      document.querySelectorAll("details").forEach(d => d.open = false);
+    });
+
+    // Search filter
+    const searchInput = document.getElementById("searchInput");
+    const searchStatus = document.getElementById("searchStatus");
+    const sections = Array.from(document.querySelectorAll("section.doc-section"));
+
+    function applySearch() {
+      const q = searchInput.value.trim().toLowerCase();
+      if (!q) {
+        sections.forEach(s => s.classList.remove("hidden-by-search"));
+        searchStatus.textContent = "";
+        return;
+      }
+      let matched = 0;
+      sections.forEach(s => {
+        const text = s.textContent.toLowerCase();
+        if (text.includes(q)) {
+          s.classList.remove("hidden-by-search");
+          s.querySelectorAll("details").forEach(d => d.open = true);
+          matched++;
+        } else {
+          s.classList.add("hidden-by-search");
+        }
+      });
+      searchStatus.textContent = `符合章節：${matched} / ${sections.length}`;
+    }
+
+    searchInput.addEventListener("input", applySearch);
+    document.getElementById("clearSearchBtn").addEventListener("click", () => {
+      searchInput.value = "";
+      applySearch();
+    });
+  </script>
+</body>
+</html>

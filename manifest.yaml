@@ -1,0 +1,64 @@
+schema_version: "1.0"
+project:
+  title: "晚明東北亞與當今地緣政治：長週期戰略架構與風險維運文件庫"
+  domain: "Geopolitics & International Relations (Northeast Asia, 1570s–21st Century)"
+  generated_at: "2026-12-20T15:15:00+08:00"
+  it_solution_scope: "not_applicable (source JSON contains no IT software architecture)"
+
+source:
+  filename: "晚明東北亞局勢.json"
+  format: "gemini-voyager.chat.v1"
+  exported_at: "12/20/2026 06:58:51"
+  sha256: "bf13dd02a8b15d579475fabb48e5000d89385197295f077d70d07e90428fa91f"
+  sanitization:
+    - "Removed top-level url query tracking parameters (_gl, _ga)"
+    - "Excluded external image binary fetch from turn-02"
+  known_gaps:
+    - "All 12 items have empty user field (len=0)"
+    - "No per-turn timestamps present in source JSON"
+
+turns_audit:
+  total_turns: 12
+  retained_count: 11
+  quarantined_count: 1
+  retained_ids:
+    - "turn-01"
+    - "turn-02"
+    - "turn-03"
+    - "turn-04"
+    - "turn-05"
+    - "turn-06"
+    - "turn-07" # counterfactual thought experiment
+    - "turn-08"
+    - "turn-09"
+    - "turn-10"
+    - "turn-12"
+  quarantined_ids:
+    - id: "turn-11"
+      reason: "Redundant recap of turn-01 through turn-10 without new facts or data"
+
+deliverables:
+  - path: "_staging/turns_index.md"
+    bytes: 3920
+    sha256: "bdb101d1a7ea16366e0397394899bbdcf3ec6afe7d4045b3555fd13bf955ce8b"
+  - path: "_staging/quarantine_offtopic.md"
+    bytes: 1224
+    sha256: "26e020d6a0789f6c15c3f3aa22c0076953f54df4d573d8d92ed0e636fcd4bb1e"
+  - path: "README.md"
+    bytes: 5420
+    sha256: "ee65acd412ee7060f2c6b09b0cad64bb66b4af733fc7fd2c0c4bb8fb9a308baf"
+  - path: "docs/01-executive-summary.md"
+    bytes: 7761
+    sha256: "83ea26ecb3dab0afc21b79250a3f4fb99a8c57445287860b77d00c9b96e40434"
+  - path: "docs/02-architecture-and-solution.md"
+    bytes: 7516
+    sha256: "d0274a200add796223fa88d4b20a583925c7b8ccefaedae94070ce742901a8ec"
+  - path: "docs/03-operations-and-runbook.md"
+    bytes: 5945
+    sha256: "c7afb18ad605be45737ecdbe7813086df8fc7731a36219a6c8adfcb2281e4768"
+  - path: "docs/04-risks-and-open-issues.md"
+    bytes: 5810
+    sha256: "c56e11ef1e2d5100c57be0005441c73685823ac49b291a8b6cbd7a8bd3986004"
+  - path: "index.html"
+    bytes: 41271
+    sha256: "631f9d226cfb63f91e63371b0bb9d8d231c44a695e72e26713b98692bd8bdcae"
