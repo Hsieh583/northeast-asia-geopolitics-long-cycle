@@ -27,11 +27,11 @@
 
 ## 進階深入研究：第二層學術與戰略文件庫
 
-若您希望從**系統架構、決策矩陣、危機管控與風險稽核**等更為學術化與結構化的角度深入研究本專案，請前往第二層文件入口：
+若您希望從**區域秩序結構、決策矩陣、危機管控與地緣風險**等更為學術化與結構化的角度深入研究本專案，請前往第二層文件入口：
 
-- **[深入研究總覽：長週期戰略架構與風險維運文件庫（docs/README.md）](docs/README.md)**
+- **[深入研究總覽：長週期戰略架構與地緣風險研究（docs/README.md）](docs/README.md)**
   - [執行摘要與決策矩陣](docs/01-executive-summary.md)
-  - [體系架構與制度元件責任](docs/02-architecture-and-solution.md)
-  - [危機管控與止損回退手冊](docs/03-operations-and-runbook.md)
+  - [區域秩序結構與制度職能](docs/02-architecture-and-solution.md)
+  - [危機管控與戰略止損機制](docs/03-operations-and-runbook.md)
   - [風險分級與資料邊界清單](docs/04-risks-and-open-issues.md)
 - **[離線互動全貌網頁（index.html）](index.html)**：支援章節導覽、關鍵字搜尋與摺疊展開。
